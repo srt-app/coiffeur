@@ -54,8 +54,8 @@ export default function Dashboard() {
         <h1>{workspace.salon.name}</h1>
       </header>
       <div className="row">
-        {can(['agenda', 'agenda_propria']) && <Button onClick={() => navigate('/agenda?novo=1')}>Novo agendamento</Button>}
-        {can(['clientes', 'agenda']) && <Button variant="ghost" onClick={() => navigate('/clientes?novo=1')}>Nova cliente</Button>}
+        {can(['agenda_incluir']) && <Button onClick={() => navigate('/agenda?novo=1')}>Novo agendamento</Button>}
+        {can(['clientes_incluir']) && <Button variant="ghost" onClick={() => navigate('/clientes?novo=1')}>Nova cliente</Button>}
       </div>
       <section className="stats">
         {appointments && <>

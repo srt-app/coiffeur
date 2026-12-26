@@ -29,7 +29,12 @@ export function AppProvider({ children }) {
       .select('role, permissions, salons(*, salon_themes(*))')
       .eq('user_id', userId).eq('active', true).limit(1).maybeSingle()
     if (error) return setError(error)
-    if (!data) return setWorkspace(null)
+    if (!data) {
+      const joined = await supabase.rpc('join_salon')
+      if (joined.error && joined.error.code !== 'PGRST202') return setError(joined.error)
+      if (joined.data === 'joined') return reload()
+      return setWorkspace(joined.data === 'inactive' ? 'inactive' : null)
+    }
     const { salon_themes, ...salon } = data.salons
     const theme = (Array.isArray(salon_themes) ? salon_themes[0] : salon_themes) || DEFAULT_THEME
     const acc = await supabase.rpc('my_access', { s: salon.id })
@@ -53,6 +58,7 @@ export function AppProvider({ children }) {
 
   const can = perms => {
     if (perms?.includes('__admin')) return !!workspace?.access.admin
+    if (perms?.includes('__owner')) return workspace?.member.role === 'owner'
     return !perms?.length || workspace?.member.role === 'owner' || perms.some(p => workspace?.member.permissions.includes(p))
   }
   const notify = (text, type = 'ok') => setToast({ text, type })

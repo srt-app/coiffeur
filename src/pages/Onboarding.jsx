@@ -5,7 +5,7 @@ import { errorText } from '../lib/format'
 import { Button, Field } from '../components/ui'
 
 export default function Onboarding() {
-  const { reload, notify } = useApp()
+  const { session, reload, notify } = useApp()
   const [busy, setBusy] = useState(false)
   async function submit(e) {
     e.preventDefault()
@@ -23,6 +23,8 @@ export default function Onboarding() {
         <h1>Seu salão</h1>
         <Field label="Nome do salão" name="name" maxLength="80" required />
         <Button loading={busy}>Começar</Button>
+        <p className="muted small">É funcionária? Não crie um salão. Peça à proprietária para adicionar {session.user.email} e toque abaixo.</p>
+        <button type="button" className="link" onClick={reload}>Verificar convite</button>
         <button type="button" className="link" onClick={() => supabase.auth.signOut()}>Sair</button>
       </form>
     </div>

@@ -10,7 +10,8 @@ import Sheet from './Sheet'
 import { ClientForm } from '../pages/Clients'
 
 export default function AppointmentForm({ appointment, day, professionals, onClose, onDone }) {
-  const salon = useApp().workspace.salon.id
+  const { workspace, can } = useApp()
+  const salon = workspace.salon.id
   const [busy, run] = useAction()
   const a = appointment
   const [clientId, setClient] = useState(a?.client_id || '')
@@ -83,7 +84,7 @@ export default function AppointmentForm({ appointment, day, professionals, onClo
         <Select label="Cliente" value={clientId} onChange={e => setClient(e.target.value)} required>
           <option value="">Selecione</option>{clients.map(c => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : ''}</option>)}
         </Select>
-        <button type="button" className="link" onClick={() => setNewClient(true)}>+ Cadastrar nova cliente</button>
+        {can(['clientes_incluir']) && <button type="button" className="link" onClick={() => setNewClient(true)}>+ Cadastrar nova cliente</button>}
         <Select label="Profissional" value={pro} onChange={e => setPro(e.target.value)} required>
           <option value="">Selecione</option>{professionals.filter(p => p.active || p.id === pro).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </Select>

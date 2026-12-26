@@ -11,7 +11,8 @@ import { Photo, uploadPhoto } from '../components/Photo'
 
 const plain = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export default function Clients() {
-  const salon = useApp().workspace.salon.id
+  const { workspace, can } = useApp()
+  const salon = workspace.salon.id
   const { data, error, reload } = useLoad(async () => {
     const since = new Date(Date.now() - 180 * 864e5).toISOString()
     const [clients, visits] = await Promise.all([
@@ -24,7 +25,7 @@ export default function Clients() {
   }, [salon])
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
-  const [open, setOpen] = useState(() => (takeParam('novo') ? {} : null))
+  const [open, setOpen] = useState(() => (takeParam('novo') && can(['clientes_incluir']) ? {} : null))
   if (error) return <Failed error={error} retry={reload} />
   if (!data) return <Splash />
 
@@ -35,7 +36,7 @@ export default function Clients() {
 
   return (
     <>
-      <Header title="Clientes" action="Nova" onAction={() => setOpen({})} />
+      <Header title="Clientes" action="Nova" onAction={can(['clientes_incluir']) ? () => setOpen({}) : null} />
       <input className="search" type="search" placeholder="Buscar por nome ou telefone" aria-label="Buscar cliente" value={search} onChange={e => setSearch(e.target.value)} />
       <Chips value={filter} onChange={setFilter} options={[['all', 'Todas'], ['vip', 'VIP'], ['freq', 'Frequentes'], ['archived', 'Arquivadas']]} />
       {list.length === 0 ? <Empty>Nenhuma cliente encontrada.</Empty> : <div className="card menu">{list.map(c => (
@@ -61,7 +62,9 @@ function ClientSheet({ client, onClose }) {
 }
 
 export function ClientForm({ client, onSaved, onClose }) {
-  const salon = useApp().workspace.salon.id
+  const { workspace, can } = useApp()
+  const salon = workspace.salon.id
+  const editable = can([client.id ? 'clientes_alterar' : 'clientes_incluir'])
   const [busy, run] = useAction()
 
   function save(e) {
@@ -91,9 +94,9 @@ export function ClientForm({ client, onSaved, onClose }) {
       <Field label="Preferências" name="preferences" defaultValue={client.preferences || ''} multiline />
       <Field label="Observações" name="notes" defaultValue={client.notes || ''} multiline />
       <Check label="Cliente VIP" name="is_vip" defaultChecked={client.is_vip} />
-      <Button loading={busy}>Salvar</Button>
-      {client.id && onClose && <><button type="button" className="link" onClick={toggle}>{client.active ? 'Arquivar' : 'Reativar'}</button>
-        <button type="button" className="link danger" onClick={remove}>Excluir</button></>}
+      {editable && <Button loading={busy}>Salvar</Button>}
+      {client.id && onClose && can(['clientes_alterar']) && <button type="button" className="link" onClick={toggle}>{client.active ? 'Arquivar' : 'Reativar'}</button>}
+      {client.id && onClose && can(['clientes_excluir']) && <button type="button" className="link danger" onClick={remove}>Excluir</button>}
     </form>
   )
 }
@@ -151,13 +154,13 @@ function Photos({ client }) {
     <div className="stack">
       <div className="gallery">{data?.map(p => <figure key={p.id}><Photo path={p.path} name={p.kind} className="shot" />
         <figcaption>{p.kind === 'antes' ? 'Antes' : 'Depois'} · {date(p.created_at)}
-          <button className="link danger" onClick={() => remove(p)}>Excluir</button></figcaption></figure>)}</div>
-      <form onSubmit={add}>
+          {can(['clientes_excluir']) && <button className="link danger" onClick={() => remove(p)}>Excluir</button>}</figcaption></figure>)}</div>
+      {can(['clientes_incluir', 'clientes_alterar']) && <form onSubmit={add}>
         <Select label="Momento" name="kind"><option value="antes">Antes</option><option value="depois">Depois</option></Select>
         <Field label="Foto" name="file" type="file" accept="image/png,image/jpeg,image/webp" required />
         <Check label="A cliente autorizou o registro desta foto" name="consent" required />
         <Button loading={busy}>Adicionar foto</Button>
-      </form>
+      </form>}
     </div>
   )
 }

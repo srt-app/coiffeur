@@ -11,6 +11,7 @@ export default function Auth({ reset }) {
   const [mode, setMode] = useState('in')
   const [busy, setBusy] = useState(false)
   const current = reset ? 'reset' : mode
+  const [staff, setStaff] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
@@ -33,14 +34,16 @@ export default function Auth({ reset }) {
     <div className="center">
       <form className="card narrow" onSubmit={submit} key={current}>
         <p className="eyebrow">Atelier</p>
-        <h1>{TITLES[current]}</h1>
+        <h1>{current === 'up' && staff ? 'Acesso de funcionária' : TITLES[current]}</h1>
+        {current === 'up' && staff && <p className="muted small">Use o mesmo e-mail que a proprietária cadastrou e crie sua própria senha.</p>}
         {current !== 'reset' && <Field label="E-mail" name="email" type="email" autoComplete="email" required />}
         {current !== 'forgot' && <Field label="Senha" name="password" type="password" required minLength={current === 'in' ? undefined : 8}
           autoComplete={current === 'in' ? 'current-password' : 'new-password'} />}
         <Button loading={busy}>{{ in: 'Entrar', up: 'Criar conta', forgot: 'Enviar link', reset: 'Salvar senha' }[current]}</Button>
         {current === 'in' && <>
           <button type="button" className="link" onClick={() => setMode('forgot')}>Esqueci minha senha</button>
-          <button type="button" className="link" onClick={() => setMode('up')}>Criar uma conta</button>
+          <button type="button" className="link" onClick={() => { setStaff(false); setMode('up') }}>Criar uma conta</button>
+          <button type="button" className="link" onClick={() => { setStaff(true); setMode('up') }}>Sou funcionária de um salão</button>
         </>}
         {(current === 'up' || current === 'forgot') && <button type="button" className="link" onClick={() => setMode('in')}>Voltar para entrar</button>}
       </form>

@@ -19,7 +19,7 @@ export const Chips = ({ options, value, onChange }) => (
     <button type="button" key={k} className={value === k ? 'active' : ''} aria-pressed={value === k} onClick={() => onChange(k)}>{label}</button>)}</div>
 )
 export const Header = ({ title, action, onAction }) => (
-  <header className="head"><h1>{title}</h1>{action && <Button onClick={onAction}>{action}</Button>}</header>
+  <header className="head"><h1>{title}</h1>{action && onAction && <Button onClick={onAction}>{action}</Button>}</header>
 )
 export const Empty = ({ children }) => <p className="card muted">{children}</p>
 export const Failed = ({ error, retry }) => <div className="card"><p>{errorText(error)}</p><Button onClick={retry}>Tentar novamente</Button></div>

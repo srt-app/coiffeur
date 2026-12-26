@@ -40,11 +40,12 @@ function shift(view, day, n) {
 }
 
 export default function Agenda() {
-  const salon = useApp().workspace.salon.id
+  const { workspace, can } = useApp()
+  const salon = workspace.salon.id
   const [view, setView] = useState('month')
   const [day, setDay] = useState(isoDate(new Date()))
   const [pro, setPro] = useState('all')
-  const [form, setForm] = useState(() => (takeParam('novo') ? {} : null))
+  const [form, setForm] = useState(() => (takeParam('novo') && can(['agenda_incluir']) ? {} : null))
   const [selected, setSelected] = useState(null)
   const [blocking, setBlocking] = useState(false)
   const [from, to] = range(view, day)
@@ -75,7 +76,7 @@ export default function Agenda() {
     return items.map(a => a.block
       ? <div key={a.id} className="slot blocked"><time>{time(a.starts_at)}<small>{time(a.ends_at)}</small></time>
           <span>{a.reason || 'Horário bloqueado'}<small>{a.professionals?.name}</small></span>
-          <button className="link danger" onClick={async () => { if (confirm('Liberar este período?')) { const { error } = await supabase.from('schedule_blocks').delete().eq('id', a.id); if (error) alert('Não foi possível liberar o período.'); reload() } }}>Liberar</button></div>
+          {can(['agenda_alterar']) && <button className="link danger" onClick={async () => { if (confirm('Liberar este período?')) { const { error } = await supabase.from('schedule_blocks').delete().eq('id', a.id); if (error) alert('Não foi possível liberar o período.'); reload() } }}>Liberar</button>}</div>
       : <button key={a.id} className={`slot ${a.status}`} onClick={() => setSelected(a.id)}>
           <time>{time(a.starts_at)}<small>{time(a.ends_at)}</small></time>
           <span>{a.clients?.name}<small>{a.appointment_services.map(s => s.services?.name).join(', ')}</small>
@@ -85,7 +86,7 @@ export default function Agenda() {
 
   return (
     <>
-      <Header title="Agenda" action="Agendar" onAction={() => setForm({})} />
+      <Header title="Agenda" action="Agendar" onAction={can(['agenda_incluir']) ? () => setForm({}) : null} />
       <Chips value={view} onChange={setView} options={[['month', 'Mês'], ['week', 'Semana'], ['day', 'Dia']]} />
       <div className="datenav">
         <button className="link" aria-label="Anterior" onClick={() => setDay(shift(view, day, -1))}>‹</button>
@@ -106,7 +107,7 @@ export default function Agenda() {
             items={appointments.filter(onDay(d)).filter(a => !INACTIVE.includes(a.status))}
             onOpen={() => { setDay(isoDate(d)); setView('day') }} />)}
       </div>}
-      <button className="link" onClick={() => setBlocking(true)}>Bloquear horário</button>
+      {can(['agenda_alterar']) && <button className="link" onClick={() => setBlocking(true)}>Bloquear horário</button>}
 
       {open && !form && <Details a={open} onClose={() => setSelected(null)} onEdit={() => setForm(open)} onChange={reload} />}
       {form && <AppointmentForm appointment={form.id ? form : null} day={day} professionals={data.professionals}
@@ -117,7 +118,9 @@ export default function Agenda() {
 }
 
 function Details({ a, onClose, onEdit, onChange }) {
-  const { salon: info } = useApp().workspace
+  const { workspace, can } = useApp()
+  const info = workspace.salon
+  const change = can(['agenda_alterar']), cancel = can(['agenda_cancelar'])
   const salon = info.id
   const [busy, run] = useAction()
   const settings = useLoad(() => q(supabase.from('salon_settings').select('*').eq('salon_id', salon).maybeSingle()), [salon])
@@ -145,20 +148,20 @@ function Details({ a, onClose, onEdit, onChange }) {
         <p>{date(a.starts_at)} · {time(a.starts_at)} às {time(a.ends_at)}<br />{a.professionals?.name}</p>
         <p className="muted">{a.appointment_services.map(s => s.services?.name).join(', ')}</p>
         {a.notes && <p className="muted">{a.notes}</p>}
-        <Select label="Status" value={a.status} disabled={busy} onChange={e => setStatus(e.target.value)}>
-          {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        <Select label="Status" value={a.status} disabled={busy || !change} onChange={e => setStatus(e.target.value)}>
+          {Object.entries(STATUS).filter(([k]) => k === a.status || cancel || !INACTIVE.includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Select>
         <p className="total"><span>Total {brl(a.total)} · Pago {brl(paid)}</span><strong>{balance ? `Falta ${brl(balance)}` : 'Quitado'}</strong></p>
-        {balance > 0 && !INACTIVE.includes(a.status) && payments.data && <form onSubmit={pay} key={balance}>
+        {can(['agenda_incluir', 'agenda_alterar', 'financeiro']) && balance > 0 && !INACTIVE.includes(a.status) && payments.data && <form onSubmit={pay} key={balance}>
           <div className="two"><Field label="Valor (R$)" name="amount" inputMode="decimal" defaultValue={String(balance).replace('.', ',')} />
             <Select label="Forma" name="method">{Object.entries(METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></div>
           <Button loading={busy}>Registrar pagamento</Button>
         </form>}
-        <Button variant="ghost" onClick={onEdit}>Editar ou reagendar</Button>
+        {change && <Button variant="ghost" onClick={onEdit}>Editar ou reagendar</Button>}
         {link && !INACTIVE.includes(a.status) && a.status !== 'concluido' && settings.data !== null && [['confirmacao', 'Enviar confirmação'], ['lembrete', 'Enviar lembrete']].map(([kind, label]) =>
           <a key={kind} className="btn ghost" target="_blank" rel="noreferrer" href={messageLink(kind, a.clients.phone, settings.data.messages, { client: a.clients.name, salon: info, appointment: a })}>{label}</a>)}
         {link && <a className="link" href={link} target="_blank" rel="noreferrer">Abrir conversa no WhatsApp</a>}
-        {a.status !== 'cancelado' && <button className="link danger" onClick={() => setStatus('cancelado')}>Cancelar agendamento</button>}
+        {cancel && a.status !== 'cancelado' && <button className="link danger" onClick={() => setStatus('cancelado')}>Cancelar agendamento</button>}
       </div>
     </Sheet>
   )
