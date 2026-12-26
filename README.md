@@ -2,7 +2,7 @@
 
 ## Configurar
 1. Crie um projeto em supabase.com.
-2. No **SQL Editor**, execute `supabase/migrations/0001_schema.sql` (uma única vez, em projeto novo).
+2. No **SQL Editor**, execute `supabase/migrations/0001_schema.sql` (uma única vez, em projeto novo) e depois `0002_agenda.sql`.
 3. Em **Authentication > URL Configuration**, informe a URL do app em *Site URL* e *Redirect URLs*.
 4. Copie `.env.example` para `.env` e preencha a URL e a chave **anon/publishable**. Nunca use a `service_role`.
 5. `npm install && npm run dev`
@@ -13,13 +13,13 @@ No iPhone: abra no Safari > Compartilhar > **Adicionar à Tela de Início**.
 
 ## Situação
 - Pronto: banco completo com RLS, autenticação, criação do salão, navegação, início, identidade visual, dados do salão, PWA.
-- Etapa 2: agenda, clientes, profissionais, serviços.
+- Pronto (Etapa 2): agenda, clientes, profissionais, serviços. Rode `0002_agenda.sql` antes de usar.
 - Etapa 3: financeiro, comissões, produtos e estoque.
 - Etapa 4: relatórios, marketing, demais configurações (horários, feriados, políticas, usuários e permissões).
 - Etapa 5: revisão, testes, segurança, instalação.
 
 ## Testes de segurança
-Em um Postgres vazio (15+): `supabase/tests/stubs.sql`, a migração e `supabase/tests/rls_test.sql`.
+Em um Postgres vazio (15+): `supabase/tests/stubs.sql`, as migrações, `rls_test.sql` e `agenda_test.sql`.
 
 ## Pendências conhecidas
-- Na Etapa 2: agenda validar horário de funcionamento; total do agendamento calculado no banco.
+- Controle de saldo de sessões de pacotes, comissões (Etapa 3) e permissões/usuários (Etapa 4).

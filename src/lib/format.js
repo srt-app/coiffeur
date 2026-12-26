@@ -7,4 +7,22 @@ const MESSAGES = {
   'User already registered': 'Este e-mail já está cadastrado.',
   'Email not confirmed': 'Confirme seu e-mail antes de entrar.',
 }
-export const errorText = e => MESSAGES[e?.message] || e?.message || 'Algo deu errado. Tente novamente.'
+const CODES = {
+  '23P01': 'Este horário já está ocupado para a profissional.',
+  '23503': 'Este registro está em uso e não pode ser excluído.',
+  '23505': 'Já existe um registro com estes dados.',
+  '42501': 'Você não tem permissão para esta ação.',
+}
+export const errorText = e => MESSAGES[e?.message] || CODES[e?.code] || e?.message || 'Algo deu errado. Tente novamente.'
+
+export const date = d => new Date(d).toLocaleDateString('pt-BR')
+// Datas "AAAA-MM-DD" são locais; evita o deslocamento de fuso do new Date(string)
+export const fromISO = s => new Date(`${s}T00:00`)
+export const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+export const number = v => Number(String(v).trim().replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'))
+export const METHODS = { pix: 'PIX', dinheiro: 'Dinheiro', debito: 'Débito', credito: 'Crédito' }
+export const STATUS = {
+  pendente: 'Pendente', confirmado: 'Confirmado', aguardando: 'Aguardando atendimento', em_atendimento: 'Em atendimento',
+  concluido: 'Concluído', cancelado: 'Cancelado', nao_compareceu: 'Não compareceu',
+}
+export const INACTIVE = ['cancelado', 'nao_compareceu']

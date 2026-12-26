@@ -10,6 +10,12 @@ import Auth from './pages/Auth'
 import Onboarding from './pages/Onboarding'
 import Dashboard from './pages/Dashboard'
 import Settings from './pages/Settings'
+import Agenda from './pages/Agenda'
+import Clients from './pages/Clients'
+import Professionals from './pages/Professionals'
+import Services from './pages/Services'
+
+const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
 
 function More() {
   const { workspace, can } = useApp()
@@ -30,8 +36,8 @@ function Screen({ path }) {
   const route = ROUTES.find(r => r.path === path)
   if (!route) return <div className="card"><h2>Página não encontrada</h2><Link to="/">Voltar ao início</Link></div>
   if (!can(route.perms)) return <div className="card"><h2>Acesso restrito</h2><p className="muted">Peça à proprietária para liberar este módulo.</p></div>
-  if (path === '/') return <Dashboard />
-  if (path === '/configuracoes') return <Settings />
+  const Page = PAGES[path]
+  if (Page) return <Page />
   // Módulos ainda não construídos: aviso explícito, sem controles fictícios
   return <><header><h1>{route.label}</h1></header><div className="card"><p className="muted">Este módulo será entregue na etapa {route.stage}.</p></div></>
 }

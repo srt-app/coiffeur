@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useApp } from '../context'
 import { brl, errorText, isoDate, time } from '../lib/format'
 import { Button, Splash } from '../components/ui'
+import { navigate } from '../lib/router'
 
 const sum = rows => rows.reduce((t, r) => t + Number(r.amount), 0)
 
@@ -56,6 +57,10 @@ export default function Dashboard() {
         <p className="eyebrow">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>{workspace.salon.name}</h1>
       </header>
+      <div className="row">
+        {can(['agenda', 'agenda_propria']) && <Button onClick={() => navigate('/agenda?novo=1')}>Novo agendamento</Button>}
+        {can(['clientes', 'agenda']) && <Button variant="ghost" onClick={() => navigate('/clientes?novo=1')}>Nova cliente</Button>}
+      </div>
       <section className="stats">
         {payments && <>
           <Stat label="Faturamento hoje" value={brl(sum(payments.filter(p => new Date(p.paid_at) >= dayStart)))} />
