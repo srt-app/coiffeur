@@ -9,7 +9,7 @@ h1{font-size:2rem}h2{font-size:1.35rem}
 .center{min-height:100dvh;display:grid;place-content:center;justify-items:center;padding:1.25rem}
 .narrow{width:min(360px,calc(100vw - 2.5rem));animation:rise .35s ease both}
 .btn{font:400 .95rem Jost,sans-serif;background:var(--primary);color:var(--on-primary);border:1px solid var(--primary);border-radius:999px;min-height:48px;padding:0 1.4rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:transform .15s,filter .2s}
-.btn:hover{filter:brightness(1.06)}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6}
 .btn.ghost{background:transparent;color:var(--primary);border-color:var(--line)}
 .link{background:none;border:0;font:inherit;color:var(--muted);cursor:pointer;min-height:36px}
 .field{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;color:var(--muted)}
@@ -102,9 +102,37 @@ figcaption{font-size:.75rem;color:var(--muted);display:flex;flex-direction:colum
 .slot.concluido{border-left-color:#6E8B6A}.slot.cancelado,.slot.nao_compareceu{opacity:.5;border-left-color:#8C2F2F}
 .slot.blocked{border-style:dashed;cursor:default;background:transparent}
 .dayhead{display:block}.datenav strong,.dayhead{font-weight:500}.datenav strong{display:block}.datenav strong::first-letter,.dayhead::first-letter{text-transform:uppercase}a.btn{text-decoration:none}
-.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem;padding:.6rem;text-align:center}
-.month b{font-weight:400;font-size:.75rem;color:var(--muted)}
-.month button{aspect-ratio:1;border:0;background:none;border-radius:10px;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer}
-.month button.today{box-shadow:inset 0 0 0 1px var(--accent)}
-.month button small{font-size:.65rem;background:var(--primary);color:var(--on-primary);border-radius:999px;padding:0 .35rem}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:4px;margin:0 -.75rem}
+.month>strong{font-weight:400;font-size:.7rem;color:var(--muted);text-align:center;padding:.2rem 0}
+.month button{min-height:84px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:3px 2px;text-align:left;cursor:pointer;min-width:0;line-height:1.15;transition:background .2s,border-color .2s}
+.month button.off{background:transparent}
+.month button.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.month b{font-weight:500;font-size:.8rem;padding:0 2px}
+.month span{display:block;font-size:.62rem;background:var(--secondary);color:#2B2422;border-radius:4px;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.month time{display:block;font-weight:500}.month i{display:none;font-style:normal}
+.month span:nth-of-type(3),.more-lg{display:none}
+.month em{font-style:normal;font-size:.65rem;color:var(--primary);font-weight:500;padding:0 2px}
+@media(min-width:900px){
+  .month{margin:0;padding:.5rem;gap:5px}
+  .month button{min-height:112px;padding:6px}
+  .month span,.month span:nth-of-type(3){display:block;font-size:.75rem;padding:2px 5px}
+  .month time{display:inline}.month i{display:inline}
+  .more-sm{display:none}.more-lg{display:block}
+}
 @media(min-width:900px){.backdrop{align-items:center}.sheet{border-radius:22px}}
+
+/* Destaque ao passar o mouse (computador) e ao tocar (celular) */
+.btn,.chips button,.rowbtn,.slot,.menu a,.palette,.tabbar a,.link{transition:background-color .2s,border-color .2s,filter .2s,transform .15s,color .2s}
+.rowbtn{border-radius:10px;padding:.5rem .4rem}.menu a{border-radius:10px;padding:0 .4rem}
+@media(hover:hover){
+  .btn:not(.ghost):hover{filter:brightness(1.22);transform:translateY(-1px)}
+  .btn.ghost:hover{background:var(--secondary);border-color:var(--primary);color:#2B2422}
+  .chips button:not(.active):hover{background:var(--secondary);border-color:var(--primary);color:#2B2422}
+  .chips button.active:hover{filter:brightness(1.22)}
+  .rowbtn:hover,.menu a:hover,button.slot:hover,.month button:hover,.palette:hover{background-color:var(--secondary);color:#2B2422}
+  .month button:hover{border-color:var(--primary)}.month button:hover span{background:var(--surface)}
+  .link:hover,.tabbar a:hover{color:var(--primary);background:var(--secondary);border-radius:10px}
+  .link.danger:hover{color:#8C2F2F}
+}
+.btn:active{transform:scale(.97)}
+.chips button:active,.rowbtn:active,.menu a:active,button.slot:active,.month button:active{background-color:var(--secondary);color:#2B2422}

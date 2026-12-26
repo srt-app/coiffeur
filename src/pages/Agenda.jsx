@@ -18,6 +18,22 @@ function range(view, day) {
   const end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
   return [start, addDays(end, 7 - end.getDay())]
 }
+// "9h" ou "9h30", curto para caber no quadradinho
+const shortTime = d => time(d).replace(/^0/, '').replace(':00', 'h').replace(':', 'h')
+
+function MonthCell({ date: d, items, outside, onOpen }) {
+  const names = a => (a.clients?.name || '').split(' ')
+  return (
+    <button className={`${outside ? 'off' : ''} ${isoDate(d) === isoDate(new Date()) ? 'today' : ''}`} onClick={onOpen}
+      aria-label={`${date(d)}: ${items.length} agendamentos`}>
+      <b>{d.getDate()}</b>
+      {items.slice(0, 3).map(a => <span key={a.id}><time>{shortTime(a.starts_at)}</time> {names(a)[0]} <i>{names(a)[1]}</i></span>)}
+      {items.length > 2 && <em className="more-sm">+{items.length - 2}</em>}
+      {items.length > 3 && <em className="more-lg">+{items.length - 3}</em>}
+    </button>
+  )
+}
+
 function shift(view, day, n) {
   const d = fromISO(day)
   return isoDate(view === 'month' ? new Date(d.getFullYear(), d.getMonth() + n, 1) : addDays(d, n * (view === 'week' ? 7 : 1)))
@@ -25,7 +41,7 @@ function shift(view, day, n) {
 
 export default function Agenda() {
   const salon = useApp().workspace.salon.id
-  const [view, setView] = useState('day')
+  const [view, setView] = useState('month')
   const [day, setDay] = useState(isoDate(new Date()))
   const [pro, setPro] = useState('all')
   const [form, setForm] = useState(() => (takeParam('novo') ? {} : null))
@@ -70,7 +86,7 @@ export default function Agenda() {
   return (
     <>
       <Header title="Agenda" action="Agendar" onAction={() => setForm({})} />
-      <Chips value={view} onChange={setView} options={[['day', 'Dia'], ['week', 'Semana'], ['month', 'Mês']]} />
+      <Chips value={view} onChange={setView} options={[['month', 'Mês'], ['week', 'Semana'], ['day', 'Dia']]} />
       <div className="datenav">
         <button className="link" aria-label="Anterior" onClick={() => setDay(shift(view, day, -1))}>‹</button>
         <label><strong>{title}</strong><input type="date" aria-label="Escolher data" value={day} onChange={e => e.target.value && setDay(e.target.value)} /></label>
@@ -84,18 +100,17 @@ export default function Agenda() {
         <button className="link dayhead" onClick={() => { setDay(isoDate(d)); setView('day') }}>{d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</button>
         <div className="timeline">{list(d)}</div></section>)}
       {view === 'month' && <div className="card month">
-        {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => <b key={i}>{d}</b>)}
-        {Array.from({ length: Math.round((to - from) / 864e5) }, (_, i) => addDays(from, i)).map(d => {
-          const n = appointments.filter(onDay(d)).filter(a => !INACTIVE.includes(a.status)).length
-          return <button key={+d} className={`${d.getMonth() !== fromISO(day).getMonth() ? 'off' : ''} ${isoDate(d) === isoDate(new Date()) ? 'today' : ''}`}
-            onClick={() => { setDay(isoDate(d)); setView('day') }}>{d.getDate()}{n > 0 && <small>{n}</small>}</button>
-        })}
+        {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => <strong key={d}>{d}</strong>)}
+        {Array.from({ length: Math.round((to - from) / 864e5) }, (_, i) => addDays(from, i)).map(d =>
+          <MonthCell key={+d} date={d} outside={d.getMonth() !== fromISO(day).getMonth()}
+            items={appointments.filter(onDay(d)).filter(a => !INACTIVE.includes(a.status))}
+            onOpen={() => { setDay(isoDate(d)); setView('day') }} />)}
       </div>}
       <button className="link" onClick={() => setBlocking(true)}>Bloquear horário</button>
 
       {open && !form && <Details a={open} onClose={() => setSelected(null)} onEdit={() => setForm(open)} onChange={reload} />}
       {form && <AppointmentForm appointment={form.id ? form : null} day={day} professionals={data.professionals}
-        onClose={() => setForm(null)} onDone={d => { setForm(null); setSelected(null); setDay(d); reload() }} />}
+        onClose={() => setForm(null)} onDone={d => { setForm(null); setSelected(null); setDay(d); setView('day'); reload() }} />}
       {blocking && <BlockForm day={day} professionals={data.professionals} onClose={() => setBlocking(false)} onDone={() => { setBlocking(false); reload() }} />}
     </>
   )
