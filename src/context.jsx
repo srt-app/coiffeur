@@ -32,8 +32,12 @@ export function AppProvider({ children }) {
     if (!data) return setWorkspace(null)
     const { salon_themes, ...salon } = data.salons
     const theme = (Array.isArray(salon_themes) ? salon_themes[0] : salon_themes) || DEFAULT_THEME
+    const acc = await supabase.rpc('my_access', { s: salon.id })
+    // PGRST202: banco ainda sem a migração 0004
+    if (acc.error && acc.error.code !== 'PGRST202') return setError(acc.error)
+    const access = acc.data || { active: true }
     applyTheme(theme)
-    setWorkspace({ member: { role: data.role, permissions: data.permissions }, salon, theme })
+    setWorkspace({ access, member: { role: data.role, permissions: data.permissions }, salon, theme })
   }, [userId])
 
   useEffect(() => {
@@ -47,8 +51,10 @@ export function AppProvider({ children }) {
     return () => clearTimeout(t)
   }, [toast])
 
-  const can = perms => !perms?.length || workspace?.member.role === 'owner'
-    || perms.some(p => workspace?.member.permissions.includes(p))
+  const can = perms => {
+    if (perms?.includes('__admin')) return !!workspace?.access.admin
+    return !perms?.length || workspace?.member.role === 'owner' || perms.some(p => workspace?.member.permissions.includes(p))
+  }
   const notify = (text, type = 'ok') => setToast({ text, type })
 
   return (

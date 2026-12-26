@@ -2,7 +2,7 @@
 
 ## Configurar
 1. Crie um projeto em supabase.com.
-2. No **SQL Editor**, execute `supabase/migrations/0001_schema.sql` (uma única vez, em projeto novo) e depois `0002_agenda.sql` e `0003_mensagens.sql`.
+2. No **SQL Editor**, execute `supabase/migrations/0001_schema.sql` (uma única vez, em projeto novo) e depois `0002_agenda.sql` , `0003_mensagens.sql` e `0004_liberacao.sql`.
 3. Em **Authentication > URL Configuration**, informe a URL do app em *Site URL* e *Redirect URLs*.
 4. Copie `.env.example` para `.env` e preencha a URL e a chave **anon/publishable**. Nunca use a `service_role`.
 5. `npm install && npm run dev`
@@ -23,3 +23,8 @@ Em um Postgres vazio (15+): `supabase/tests/stubs.sql`, as migrações, `rls_tes
 
 ## Pendências conhecidas
 - Controle de saldo de sessões de pacotes, comissões (Etapa 3) e permissões/usuários (Etapa 4).
+
+## Tornar-se administradora
+```sql
+insert into platform_admins select id from auth.users where lower(email) = lower('seu@email.com') on conflict do nothing;
+```

@@ -11,4 +11,5 @@ export const ROUTES = [
   { path: '/relatorios', label: 'Relatórios', icon: 'chart', perms: ['relatorios'], stage: 4 },
   { path: '/marketing', label: 'Marketing', icon: 'gift', perms: ['marketing'], stage: 4 },
   { path: '/configuracoes', label: 'Configurações', icon: 'sliders', perms: ['configuracoes'] },
+  { path: '/liberacao', label: 'Liberação de salões', icon: 'key', perms: ['__admin'] },
 ]

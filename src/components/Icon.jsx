@@ -11,6 +11,7 @@ const P = {
   chart: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
   gift: 'M4 10h16v4H4zM6 14v6h12v-6M12 10v10M12 10c-6 0-5-7 0 0 5-7 6 0 0 0',
   sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  key: 'M8 15a4 4 0 110-8 4 4 0 010 8zM12 11h9M18 11v4M21 11v3',
   chevron: 'M9 5l7 7-7 7',
   logout: 'M14 4H5v16h9M10 12h10M17 9l3 3-3 3',
 }

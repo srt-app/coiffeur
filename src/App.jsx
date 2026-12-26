@@ -15,8 +15,10 @@ import Clients from './pages/Clients'
 import Professionals from './pages/Professionals'
 import Services from './pages/Services'
 import Finance from './pages/Finance'
+import Admin from './pages/Admin'
+import Locked from './pages/Locked'
 
-const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
+const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/liberacao': Admin, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
 
 function More() {
   const { workspace, can } = useApp()
@@ -52,6 +54,7 @@ function Root() {
   if (error) return <Notice title="Não foi possível carregar"><p>{errorText(error)}</p><Button onClick={reload}>Tentar novamente</Button></Notice>
   if (workspace === undefined) return <Splash />
   if (workspace === null) return <Onboarding />
+  if (!workspace.access.active) return <Locked />
   return <Layout path={path}><Screen path={path} /></Layout>
 }
 
