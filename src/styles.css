@@ -136,3 +136,8 @@ figcaption{font-size:.75rem;color:var(--muted);display:flex;flex-direction:colum
 }
 .btn:active{transform:scale(.97)}
 .chips button:active,.rowbtn:active,.menu a:active,button.slot:active,.month button:active{background-color:var(--secondary);color:#2B2422}
+.line{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.line>span{flex:1;display:flex;flex-direction:column;min-width:0}.line small{color:var(--muted);font-size:.8rem}
+.line b{font-weight:500;white-space:nowrap}.line .btn{min-height:40px;font-size:.85rem;padding:0 .9rem}
+.line b.in{color:#4F6E4B}.line b.out{color:#8C2F2F}
+.field textarea{resize:vertical;line-height:1.45}a.link{text-align:center;text-decoration:none;display:block;padding:.4rem}

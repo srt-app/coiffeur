@@ -65,12 +65,12 @@ export default function AppointmentForm({ appointment, day, professionals, onClo
       const off = number(discount || 0), signal = number(deposit || 0)
       if (!(off >= 0) || !(signal >= 0)) throw new Error('Confira os valores informados.')
       if (signal > price - off) throw new Error('O sinal é maior que o total.')
-      await q(supabase.rpc('save_appointment', {
+      const id = await q(supabase.rpc('save_appointment', {
         p_salon: salon, p_client: clientId, p_professional: pro, p_starts: new Date(`${when}T${hour}`).toISOString(),
         p_services: services, p_discount: off, p_notes: notes.trim() || null, p_id: a?.id || null,
         p_deposit: signal, p_method: signal ? method : null, p_force: force,
       }))
-      onDone(when)
+      onDone(when, id)
     }, 'Agendamento salvo.')
   }
 

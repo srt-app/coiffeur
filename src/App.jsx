@@ -14,8 +14,9 @@ import Agenda from './pages/Agenda'
 import Clients from './pages/Clients'
 import Professionals from './pages/Professionals'
 import Services from './pages/Services'
+import Finance from './pages/Finance'
 
-const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
+const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
 
 function More() {
   const { workspace, can } = useApp()

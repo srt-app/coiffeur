@@ -5,15 +5,11 @@ import { q, takeParam, useLoad } from '../lib/data'
 import { useAction } from '../lib/useAction'
 import { brl, date, fromISO, METHODS, STATUS } from '../lib/format'
 import { Button, Check, Chips, Empty, Failed, Field, Header, Select, Splash } from '../components/ui'
+import { whatsapp } from '../lib/whatsapp'
 import Sheet from '../components/Sheet'
 import { Photo, uploadPhoto } from '../components/Photo'
 
 const plain = s => (s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-export const whatsapp = phone => {
-  const n = (phone || '').replace(/\D/g, '')
-  return n.length >= 10 ? `https://wa.me/${n.length <= 11 ? '55' : ''}${n}` : null
-}
-
 export default function Clients() {
   const salon = useApp().workspace.salon.id
   const { data, error, reload } = useLoad(async () => {

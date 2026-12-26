@@ -2,7 +2,7 @@
 
 ## Configurar
 1. Crie um projeto em supabase.com.
-2. No **SQL Editor**, execute `supabase/migrations/0001_schema.sql` (uma única vez, em projeto novo) e depois `0002_agenda.sql`.
+2. No **SQL Editor**, execute `supabase/migrations/0001_schema.sql` (uma única vez, em projeto novo) e depois `0002_agenda.sql` e `0003_mensagens.sql`.
 3. Em **Authentication > URL Configuration**, informe a URL do app em *Site URL* e *Redirect URLs*.
 4. Copie `.env.example` para `.env` e preencha a URL e a chave **anon/publishable**. Nunca use a `service_role`.
 5. `npm install && npm run dev`

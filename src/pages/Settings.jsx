@@ -5,6 +5,7 @@ import { errorText } from '../lib/format'
 import { applyTheme, PALETTES, themeVars } from '../lib/theme'
 import { Button, Field } from '../components/ui'
 import { logoUrl } from '../components/Layout'
+import Messages from '../components/Messages'
 
 const COLORS = [['primary_color', 'Principal'], ['secondary_color', 'Secundária'], ['accent_color', 'Detalhes'], ['background_color', 'Fundo']]
 const INFO = [['name', 'Nome do salão'], ['phone', 'Telefone'], ['whatsapp', 'WhatsApp'], ['instagram', 'Instagram'], ['address', 'Endereço']]
@@ -78,6 +79,7 @@ export default function Settings() {
           type={k === 'phone' || k === 'whatsapp' ? 'tel' : 'text'} onChange={e => setInfo(i => ({ ...i, [k]: e.target.value }))} />)}
         <Button loading={busy === 'info'}>Salvar dados</Button>
       </form>
+      <Messages />
     </>
   )
 }

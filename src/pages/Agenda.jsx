@@ -7,7 +7,7 @@ import { addDays, brl, date, fromISO, INACTIVE, isoDate, METHODS, number, STATUS
 import { Button, Chips, Empty, Failed, Field, Header, Select, Splash } from '../components/ui'
 import Sheet from '../components/Sheet'
 import AppointmentForm from '../components/AppointmentForm'
-import { whatsapp } from './Clients'
+import { messageLink, whatsapp } from '../lib/whatsapp'
 
 function range(view, day) {
   const d = fromISO(day)
@@ -110,15 +110,17 @@ export default function Agenda() {
 
       {open && !form && <Details a={open} onClose={() => setSelected(null)} onEdit={() => setForm(open)} onChange={reload} />}
       {form && <AppointmentForm appointment={form.id ? form : null} day={day} professionals={data.professionals}
-        onClose={() => setForm(null)} onDone={d => { setForm(null); setSelected(null); setDay(d); setView('day'); reload() }} />}
+        onClose={() => setForm(null)} onDone={(d, id) => { setForm(null); setSelected(id); setDay(d); setView('day'); reload() }} />}
       {blocking && <BlockForm day={day} professionals={data.professionals} onClose={() => setBlocking(false)} onDone={() => { setBlocking(false); reload() }} />}
     </>
   )
 }
 
 function Details({ a, onClose, onEdit, onChange }) {
-  const salon = useApp().workspace.salon.id
+  const { salon: info } = useApp().workspace
+  const salon = info.id
   const [busy, run] = useAction()
+  const settings = useLoad(() => q(supabase.from('salon_settings').select('*').eq('salon_id', salon).maybeSingle()), [salon])
   const payments = useLoad(() => q(supabase.from('payments').select('*').eq('appointment_id', a.id)), [a.id])
   const paid = payments.data?.filter(p => p.status === 'pago').reduce((t, p) => t + Number(p.amount), 0) || 0
   const balance = Math.max(Math.round((a.total - paid) * 100) / 100, 0)
@@ -153,7 +155,9 @@ function Details({ a, onClose, onEdit, onChange }) {
           <Button loading={busy}>Registrar pagamento</Button>
         </form>}
         <Button variant="ghost" onClick={onEdit}>Editar ou reagendar</Button>
-        {link && <a className="btn ghost" href={link} target="_blank" rel="noreferrer">WhatsApp</a>}
+        {link && !INACTIVE.includes(a.status) && a.status !== 'concluido' && settings.data !== null && [['confirmacao', 'Enviar confirmação'], ['lembrete', 'Enviar lembrete']].map(([kind, label]) =>
+          <a key={kind} className="btn ghost" target="_blank" rel="noreferrer" href={messageLink(kind, a.clients.phone, settings.data.messages, { client: a.clients.name, salon: info, appointment: a })}>{label}</a>)}
+        {link && <a className="link" href={link} target="_blank" rel="noreferrer">Abrir conversa no WhatsApp</a>}
         {a.status !== 'cancelado' && <button className="link danger" onClick={() => setStatus('cancelado')}>Cancelar agendamento</button>}
       </div>
     </Sheet>

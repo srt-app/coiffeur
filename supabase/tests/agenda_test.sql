@@ -17,3 +17,6 @@ select save_appointment(:'sa',:'ca',:'pa','2027-01-05 17:30-03', array[:'sv']::u
 select expect_fail(format($f$select save_appointment(%L,%L,%L,'2027-01-05 14:30-03',array[%L]::uuid[])$f$, :'sa',:'ca',:'pa',:'sv'), 'conflito via função');
 set app.uid = '00000000-0000-0000-0000-00000000000b';
 select expect_fail(format($f$select save_appointment(%L,%L,%L,'2027-03-02 10:00-03',array[%L]::uuid[])$f$, :'sa',:'ca',:'pa',:'sv'), 'outro salão não agenda aqui');
+set app.uid = '00000000-0000-0000-0000-00000000000a';
+update salon_settings set messages = '{"lembrete":"oi"}' where salon_id = :'sa';
+select expect((select messages->>'lembrete' = 'oi' from salon_settings where salon_id = :'sa'), 'modelos de mensagem salvos');

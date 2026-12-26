@@ -3,7 +3,7 @@ export const ROUTES = [
   { path: '/', label: 'Início', icon: 'home', perms: [], tab: true },
   { path: '/agenda', label: 'Agenda', icon: 'calendar', perms: ['agenda', 'agenda_propria'], tab: true },
   { path: '/clientes', label: 'Clientes', icon: 'users', perms: ['clientes', 'agenda'], tab: true },
-  { path: '/financeiro', label: 'Financeiro', icon: 'wallet', perms: ['financeiro'], tab: true, stage: 3 },
+  { path: '/financeiro', label: 'Financeiro', icon: 'wallet', perms: ['financeiro'], tab: true },
   { path: '/profissionais', label: 'Profissionais', icon: 'person', perms: ['profissionais'] },
   { path: '/servicos', label: 'Serviços', icon: 'sparkle', perms: ['servicos'] },
   { path: '/estoque', label: 'Produtos e estoque', icon: 'box', perms: ['estoque'], stage: 3 },
