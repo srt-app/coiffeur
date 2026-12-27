@@ -28,6 +28,12 @@ export default function Reports() {
   const summary = r && { faturamento: r.faturamento, despesas: r.despesas, lucro: r.faturamento - r.despesas, atendimentos: r.atendimentos, cancelamentos: r.cancelamentos, faltas: r.faltas }
   const labels = { faturamento: 'Faturamento', despesas: 'Despesas', lucro: 'Lucro estimado', atendimentos: 'Atendimentos', cancelamentos: 'Cancelamentos', faltas: 'Faltas' }
 
+  function handlePrint() {
+    // Chamada explícita ao recurso de impressão do navegador.
+    window.focus()
+    window.print()
+  }
+
   function exportCsv() {
     const lines = [['Relatório', date(fromISO(from)), date(fromISO(to))], [], ...Object.entries(summary).map(([k, v]) => [labels[k], show(k, v)])]
     for (const [key, title, cols] of SECTIONS) lines.push([], [title], Object.values(cols), ...data[key].map(row => Object.keys(cols).map(c => show(c, row[c]))))
@@ -49,7 +55,7 @@ export default function Reports() {
             <div className="scroll"><table><thead><tr>{Object.values(cols).map(c => <th key={c}>{c}</th>)}</tr></thead>
               <tbody>{data[key].map((row, i) => <tr key={i}>{Object.keys(cols).map(c => <td key={c}>{show(c, row[c])}</td>)}</tr>)}</tbody></table></div>}
         </section>)}
-        <div className="row noprint"><Button onClick={exportCsv}>Baixar Excel (CSV)</Button><Button variant="ghost" onClick={() => print()}>Imprimir / PDF</Button></div>
+        <div className="row noprint"><Button onClick={exportCsv}>Baixar Excel (CSV)</Button><Button type="button" variant="ghost" onClick={handlePrint}>Imprimir / PDF</Button></div>
       </>}
     </>
   )
