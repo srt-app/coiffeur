@@ -121,9 +121,20 @@ export default function Reports() {
 
   function exportCsv() {
     const lines = [['Relatório', date(fromISO(from)), date(fromISO(to))], [], ...Object.entries(summary).map(([k, v]) => [labels[k], show(k, v)])]
-    for (const [key, title, cols] of SECTIONS) lines.push([], [title], Object.values(cols), ...(data[key] || []).map(row => Object.keys(cols).map(c => show(c, row[c]))))
-    const url = URL.createObjectURL(new Blob(['\\ufeff' + lines.map(l => l.map(cell).join(';')).join('\\r\\n')], { type: 'text/csv;charset=utf-8' }))
-    Object.assign(document.createElement('a'), { href: url, download: `relatorio-${from}-a-${to}.csv` }).click()
+    for (const [key, title, cols] of SECTIONS) {
+      lines.push([], [title], Object.values(cols))
+      for (const row of data[key] || []) lines.push(Object.keys(cols).map(c => show(c, row[c])))
+    }
+    // BOM para o Excel reconhecer acentos; CRLF para separar corretamente as linhas.
+    const csv = '\uFEFF' + lines.map(line => line.map(cell).join(';')).join('\r\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `relatorio-${from}-a-${to}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
