@@ -18,10 +18,12 @@ import Finance from './pages/Finance'
 import Admin from './pages/Admin'
 import Users from './pages/Users'
 import Stock from './pages/Stock'
+import Reports from './pages/Reports'
+import Marketing from './pages/Marketing'
 import Commissions from './pages/Commissions'
 import Locked from './pages/Locked'
 
-const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/liberacao': Admin, '/usuarios': Users, '/estoque': Stock, '/comissoes': Commissions, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
+const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/liberacao': Admin, '/usuarios': Users, '/relatorios': Reports, '/marketing': Marketing, '/estoque': Stock, '/comissoes': Commissions, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
 
 function More() {
   const { workspace, can } = useApp()

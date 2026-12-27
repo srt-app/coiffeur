@@ -143,3 +143,10 @@ figcaption{font-size:.75rem;color:var(--muted);display:flex;flex-direction:colum
 .field textarea{resize:vertical;line-height:1.45}a.link{text-align:center;text-decoration:none;display:block;padding:.4rem}
 .perms{display:grid;grid-template-columns:1fr 1fr;column-gap:.8rem}
 summary{cursor:pointer;color:var(--primary);min-height:36px}details>.stack{margin-top:.6rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{font-weight:400;color:var(--muted);text-align:left;font-size:.75rem}td,th{padding:.4rem .5rem .4rem 0;border-bottom:1px solid var(--line)}
+.stamps{display:flex;flex-wrap:wrap;gap:.35rem}
+.stamps i{font-style:normal;width:32px;height:32px;border-radius:50%;border:1px dashed var(--accent);display:grid;place-items:center;color:transparent}
+.stamps i.on{border-style:solid;background:var(--accent);color:#fff}
+.printonly{display:none}
+@media print{.sidebar,.tabbar,.noprint,.toast{display:none!important}.shell{display:block}.page{padding:0;animation:none;display:block}.page>*,.page .card{margin-bottom:.8rem;box-shadow:none;break-inside:avoid}.printonly{display:block}.stats{grid-template-columns:repeat(3,1fr)}}

@@ -27,12 +27,15 @@ export default function AppointmentForm({ appointment, day, professionals, onClo
   const [force, setForce] = useState(false)
 
   const base = useLoad(async () => {
-    const [clients, catalog, links] = await Promise.all([
+    const [clients, catalog, links, coupons] = await Promise.all([
+
       q(supabase.from('clients').select('id, name, phone').eq('salon_id', salon).eq('active', true).order('name').limit(1000)),
       q(supabase.from('services').select('*').eq('salon_id', salon).order('name')),
       q(supabase.from('professional_services').select('*').eq('salon_id', salon)),
+      q(supabase.from('coupons').select('*').eq('salon_id', salon).eq('active', true)),
     ])
-    return { clients, catalog, links }
+    // quem não pode ler cupons recebe lista vazia pelo RLS
+    return { clients, catalog, links, coupons: coupons.filter(c => !c.valid_until || c.valid_until >= isoDate(new Date())) }
   }, [salon])
 
   const availability = useLoad(async () => {
@@ -47,7 +50,7 @@ export default function AppointmentForm({ appointment, day, professionals, onClo
   }, [pro, when])
 
   if (!base.data) return <Sheet title="Agendamento" onClose={onClose}>{base.error ? <p>Não foi possível carregar.</p> : <Splash />}</Sheet>
-  const { clients, catalog, links } = base.data
+  const { clients, catalog, links, coupons } = base.data
 
   const allowed = links.filter(l => l.professional_id === pro).map(l => l.service_id)
   const options = catalog.filter(s => services.includes(s.id) || (s.active && (!allowed.length || allowed.includes(s.id))))
@@ -100,6 +103,12 @@ export default function AppointmentForm({ appointment, day, professionals, onClo
         {pro && minutes > 0 && <div><p className="muted small">Horários livres</p>
           <div className="chips wrap">{slots.map(s => <button type="button" key={s} className={s === hour ? 'active' : ''} onClick={() => setHour(s)}>{s}</button>)}
             {availability.data && slots.length === 0 && <span className="muted small">Nenhum horário livre neste dia.</span>}</div></div>}
+        {coupons.length > 0 && <Select label="Cupom" value="" disabled={!price} onChange={e => {
+          const c = coupons.find(x => x.id === e.target.value)
+          if (!c) return
+          const off = c.kind === 'percentual' ? price * c.value / 100 : Math.min(c.value, price)
+          setDiscount(off.toFixed(2).replace('.', ',')); setNotes(n => [n, `Cupom ${c.code}`].filter(Boolean).join(' · '))
+        }}><option value="">{price ? 'Aplicar um cupom' : 'Escolha os serviços primeiro'}</option>{coupons.map(c => <option key={c.id} value={c.id}>{c.code}</option>)}</Select>}
         <Field label="Desconto (R$)" inputMode="decimal" value={discount} onChange={e => setDiscount(e.target.value)} />
         <div className="two">
           <Field label={a ? 'Novo sinal (R$)' : 'Sinal (R$)'} inputMode="decimal" value={deposit} onChange={e => setDeposit(e.target.value)} />

@@ -9,7 +9,7 @@ import Sheet from '../components/Sheet'
 const AREAS = [
   ['Agenda', [['agenda', 'Ver'], ['agenda_incluir', 'Incluir'], ['agenda_alterar', 'Alterar'], ['agenda_cancelar', 'Cancelar']]],
   ['Clientes', [['clientes', 'Ver'], ['clientes_incluir', 'Incluir'], ['clientes_alterar', 'Alterar'], ['clientes_excluir', 'Excluir']]],
-  ['Outras telas', [['financeiro', 'Financeiro'], ['profissionais', 'Profissionais'], ['servicos', 'Serviços'], ['estoque', 'Produtos e estoque'], ['comissoes', 'Comissões'], ['configuracoes', 'Configurações']]],
+  ['Outras telas', [['financeiro', 'Financeiro'], ['profissionais', 'Profissionais'], ['servicos', 'Serviços'], ['estoque', 'Produtos e estoque'], ['comissoes', 'Comissões'], ['relatorios', 'Relatórios'], ['marketing', 'Marketing'], ['configuracoes', 'Configurações']]],
 ]
 
 // Marcar uma ação liga o "Ver"; desmarcar o "Ver" desliga as ações
