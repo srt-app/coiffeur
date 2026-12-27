@@ -142,3 +142,4 @@ figcaption{font-size:.75rem;color:var(--muted);display:flex;flex-direction:colum
 .line b.in{color:#4F6E4B}.line b.out{color:#8C2F2F}
 .field textarea{resize:vertical;line-height:1.45}a.link{text-align:center;text-decoration:none;display:block;padding:.4rem}
 .perms{display:grid;grid-template-columns:1fr 1fr;column-gap:.8rem}
+summary{cursor:pointer;color:var(--primary);min-height:36px}details>.stack{margin-top:.6rem}

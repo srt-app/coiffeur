@@ -11,6 +11,7 @@ const CODES = {
   '23P01': 'Este horário já está ocupado para a profissional.',
   '23503': 'Este registro está em uso e não pode ser excluído.',
   '23505': 'Já existe um registro com estes dados.',
+  '23514': 'Valor inválido para este campo.',
   '42501': 'Você não tem permissão para esta ação.',
 }
 export const errorText = e => MESSAGES[e?.message] || CODES[e?.code] || e?.message || 'Algo deu errado. Tente novamente.'

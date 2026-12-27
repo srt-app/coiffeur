@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../context'
 import { errorText, isoDate, time } from '../lib/format'
+import { isLow } from './Stock'
 import { messageLink } from '../lib/whatsapp'
 import { Button, Splash } from '../components/ui'
 import { navigate } from '../lib/router'
@@ -15,15 +16,16 @@ async function load(salonId, can) {
   const q = async query => { const { data, error } = await query; if (error) throw error; return data }
   const agenda = can(['agenda', 'agenda_propria'])
 
-  const [appointments, lost, birthdays] = await Promise.all([
+  const [appointments, lost, birthdays, products] = await Promise.all([
     agenda ? q(supabase.from('appointments').select('id, starts_at, status, clients(name), professionals(name)')
       .eq('salon_id', salonId).gte('starts_at', day.toISOString()).lt('starts_at', nextDay.toISOString()).order('starts_at')) : null,
     agenda ? q(supabase.from('appointments').select('status').eq('salon_id', salonId).in('status', ['cancelado', 'nao_compareceu'])
       .gte('starts_at', month.toISOString()).lt('starts_at', nextMonth.toISOString())) : null,
     can(['clientes', 'agenda']) ? q(supabase.rpc('birthdays', { s: salonId, d: isoDate(now) })) : null,
+    can(['estoque']) ? q(supabase.from('products').select('*').eq('salon_id', salonId).order('name')) : null,
   ])
   const settings = await q(supabase.from('salon_settings').select('*').eq('salon_id', salonId).maybeSingle())
-  return { appointments, lost, birthdays, messages: settings?.messages }
+  return { appointments, lost, birthdays, low: (products || []).filter(isLow), messages: settings?.messages }
 }
 
 const Stat = ({ label, value }) => <div className="card stat"><span>{label}</span><strong>{value}</strong></div>
@@ -44,7 +46,7 @@ export default function Dashboard() {
   if (error) return <div className="card"><p>{errorText(error)}</p><Button onClick={() => setAttempt(a => a + 1)}>Tentar novamente</Button></div>
   if (!data) return <Splash />
 
-  const { appointments, lost, birthdays, messages } = data
+  const { appointments, lost, birthdays, messages, low } = data
   const upcoming = appointments?.filter(a => new Date(a.starts_at) >= new Date() && !['cancelado', 'nao_compareceu', 'concluido'].includes(a.status))
 
   return (
@@ -69,6 +71,10 @@ export default function Dashboard() {
         <h2>Próximos atendimentos</h2>
         {upcoming.length === 0 ? <p className="muted">Nenhum atendimento pendente para hoje.</p>
           : <ul className="list">{upcoming.map(a => <li key={a.id}><time>{time(a.starts_at)}</time><span>{a.clients?.name}<small>{a.professionals?.name}</small></span></li>)}</ul>}
+      </section>}
+      {low.length > 0 && <section className="card">
+        <h2>Repor estoque</h2>
+        <ul className="list">{low.map(p => <li key={p.id} className="line"><span>{p.name}</span><b>{Number(p.quantity).toLocaleString('pt-BR')}</b></li>)}</ul>
       </section>}
       {birthdays && <section className="card">
         <h2>Aniversariantes</h2>

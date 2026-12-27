@@ -17,9 +17,11 @@ import Services from './pages/Services'
 import Finance from './pages/Finance'
 import Admin from './pages/Admin'
 import Users from './pages/Users'
+import Stock from './pages/Stock'
+import Commissions from './pages/Commissions'
 import Locked from './pages/Locked'
 
-const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/liberacao': Admin, '/usuarios': Users, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
+const PAGES = { '/': Dashboard, '/agenda': Agenda, '/clientes': Clients, '/liberacao': Admin, '/usuarios': Users, '/estoque': Stock, '/comissoes': Commissions, '/financeiro': Finance, '/profissionais': Professionals, '/servicos': Services, '/configuracoes': Settings }
 
 function More() {
   const { workspace, can } = useApp()
@@ -43,7 +45,7 @@ function Screen({ path }) {
   const Page = PAGES[path]
   if (Page) return <Page />
   // Módulos ainda não construídos: aviso explícito, sem controles fictícios
-  return <><header><h1>{route.label}</h1></header><div className="card"><p className="muted">Este módulo será entregue na etapa {route.stage}.</p></div></>
+  return <><header><h1>{route.label}</h1></header><div className="card"><p className="muted">Este módulo ainda será entregue.</p></div></>
 }
 
 function Root() {
